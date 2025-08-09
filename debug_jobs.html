@@ -1,0 +1,780 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"><html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>대한수의사회 홈페이지에 오신것을 환영합니다</title>
+
+
+
+
+
+
+
+
+<script type="text/javascript" src="/resources/js/json2.js" defer="defer"></script>
+<script type="text/javascript" src="/resources/js/main.js" defer="defer"></script>
+<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+
+
+<!-- CSS -->
+<link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="/resources/css/common.css">
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="/resources/js/bootstrap.min.js"></script>
+
+<script src="/resources/js/jquery.bxslider.min.js"></script>
+<script src="/resources/js/common.js"></script>
+
+<script type="text/javascript" src="/resources/js/jquery-ui-1.9.2.custom.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/resources/css/jquery-ui-1.9.2.custom.min.css">
+<script>
+	var agent = navigator.userAgent.toLowerCase();
+	var cookie = document.cookie;
+	var startIndexOf = cookie.indexOf('fontsize');
+	var endIndexOf = cookie.indexOf(';',startIndexOf);
+	/* if(agent.indexOf("chrome") != -1){ */
+		if(document.cookie.indexOf('fontsize') == -1){
+			var expire = new Date();
+			var cDay = 1;
+			expire.setDate(expire.getDate() + cDay);
+			cookies = 'fontsize=100'; // 한글 깨짐을 막기위해 escape(cValue)를 합니다.
+			if(typeof cDay != 'undefined') cookies += ';expires=' + expire.toGMTString() + ';';
+			document.cookie = cookies;
+		}
+	/* } else if(agent.indexOf("msie") != -1 || (navigator.appName == 'Netscape' && navigator.userAgent.search('Trident') != -1)) {
+		if(document.cookie.indexOf('fontsize') == -1){
+			var expire = new Date();
+			var cDay = 1;
+			expire.setDate(expire.getDate() + cDay);
+			cookies = 'fontsize=90'; // 한글 깨짐을 막기위해 escape(cValue)를 합니다.
+			if(typeof cDay != 'undefined') cookies += ';expires=' + expire.toGMTString() + ';';
+			document.cookie = cookies;
+		}
+	} */
+	
+	/* pagenum 값을 보내주어 페이징에 사용 */
+	function pageNoClick(num){
+		document.getElementById("pagenum").value = num;
+		document.pageForm.submit();
+	}
+	
+	/* 정보 입력 시 필수입력 칸의 값이 있는지 확인 */
+	 function writecheck(writeform){
+		if(writeform.name.value == ''){
+			alert("성명을 입력해야 합니다");
+			writeform.name.focus();
+			return false;
+		} else if (writeform.hp.value == ''){
+			alert("전화번호를 입력해야 합니다");
+			writeform.hp.focus();
+			return false;
+		} else if (/* writeform.zipcode.value == '' ||  */writeform.address.value == ''){
+			alert("주소를 입력해야 합니다");
+			writeform.address.focus();
+			return false;
+		} else if (writeform.t_name.value == ''){
+			alert("신고대상자 성명을 입력해야 합니다");
+			writeform.t_name.focus();
+			return false;
+		} else if (writeform.t_shop.value == ''){
+			alert("신고대상자 상호명을 입력해야 합니다");
+			writeform.t_shop.focus();
+			return false;
+		} else if (/* writeform.t_zipcode.value == '' ||  */writeform.t_address.value == ''){
+			alert("신고대상자 주소를 입력해야 합니다");
+			writeform.t_address.focus();
+			return false;
+		} else if(writeform.v_content.value == ''){
+			alert("위반내용을 입력해야 합니다");
+			writeform.v_content.focus();
+			return false;
+		}
+		
+		var check = '';
+		if ($('#captcha').val() == '') {
+			alert('이미지에 보이는 숫자 또는 스피커를 통해 들리는 숫자를 입력해 주세요.');
+			return false;
+		} else {
+		      $.ajax({
+					url: 'captchacheck',
+					type: 'POST',
+					dataType: 'text',
+					data: 'captcha=' + $('#captcha').val(),
+					async: false,  
+					success: function(data) {
+					var obj = JSON.parse(data);
+					var retCode = obj.retCode;
+					check = retCode;
+					if(retCode == "SUCCESS"){
+						return true;
+					} else {
+						alert("스팸방지문자 입력이 잘못되었습니다");
+						return false;
+					}
+				}
+			});
+		}
+		
+		if(check == 'FAIL') {
+			return false;
+		}
+		
+		fileupload();
+		filetext();
+		return checkdate();
+	} 
+	 
+	/* 파일의 name 값을 변경 */
+	function fileupload(){
+		var i = 2;
+		$(".files").each(function(){
+			$(this).attr("name", "upload_file" + i);
+			i++;
+		});
+	}
+	
+	/* 파일 text name 값을 변경 */
+	function filetext(){
+		var i = 2;
+		$(".filetext").each(function(){
+			$(this).prop("name", "filetext" + i);
+			i++;
+		});
+	}
+	
+	/* select의 선택한 날짜를 가지고 그 달에 일자가 맞는지 체크 */
+	function checkdate(){
+		var yy = document.getElementById("year").value;
+		var mm = document.getElementById("month").value;
+		var dd = document.getElementById("day").value;
+		var hh = document.getElementById("hour").value;
+		var mi = document.getElementById("min").value;
+		var dt = new Date(yy,mm,dd,hh,mi);
+		var dtlast = (new Date(yy,mm,0)).getDate();
+		if(dd > dtlast || isNaN(dt)){
+			 alert("위반일시가 맞지않습니다");
+			 return false;
+		}
+		document.getElementById("date").value = yy + '-' + mm + '-' + dd + ' ' + hh + ':' + mi + ":00";
+	}
+	
+	/* 첨부파일의 형식 체크, 텍스트 박스에 저장 */
+	function changeValue(f, num){
+		var idx = f.value.lastIndexOf(".");
+		var sub = f.value.substring(idx+1);
+		var check = 0;
+		compStr = new Array("gif", "png", "jpg", "jpeg");
+		
+		for(var i = 0; i < compStr.length; i++){
+			if(sub ==  compStr[i]){
+				check++;
+			}
+		}
+		if(check == 0){
+			alert("gif, png, jpg, jpeg 파일만 업로드 가능합니다");
+			return false;
+		}
+		
+		
+		var na = f.value.split("\\");
+		var nalength = na.length;
+		var filename = na[nalength-1];
+		document.getElementById("filetext"+num).value = filename;
+	}
+	
+	/* 파일선택 버튼 */
+	function openfile(num){			
+		$("#upload"+num).click();
+	}
+	
+	/* 상세보기 페이지에서 삭제 버튼 */
+	function checkdelete(state, num){
+		if(state > 0){
+			alert("삭제 할수 없습니다. 관리자에게 문의 해주세요, " + num);
+		} else {
+			location.href="wa_notify_delete?num=" + num;
+		}
+	}
+	
+	//새창 열기
+	function winOpen(url)
+	{
+		window.open(url); 
+	} 
+	
+	function checkeleedu(eleeduform){
+		if(eleeduform.name.value == ""){
+			alert("학교명을 입력해주세요");
+			eleeduform.name.focus();
+			return false;
+		} else if(eleeduform.phone.value == ""){
+			alert("학교 전화번호를 입력해주세요");
+			eleeduform.phone.focus();
+			return false;
+		} else if(eleeduform.location.value == ""){
+			alert("소재지를 입력해주세요");
+			eleeduform.location.focus();
+			return false;
+		} else if(eleeduform.grade.value == ""){
+			alert("대상학년을 입력해주세요");
+			eleeduform.grade.focus();
+			return false;
+		} else if(eleeduform.e_class.value == ""){
+			alert("학급 수를 입력해주세요");
+			eleeduform.e_class.focus();
+			return false;
+		} else if(eleeduform.student.value == ""){
+			alert("학생 수를 입력해주세요");
+			eleeduform.student.focus();
+			return false;
+		} else if(eleeduform.wishDate.value == ""){
+			alert("교육희망일을 입력해주세요");
+			eleeduform.wishDate.focus();
+			return false;
+		} else if(eleeduform.textBoockCount.value == ""){
+			alert("요청교재 수를 입력해주세요");
+			eleeduform.textBoockCount.focus();
+			return false;
+		} else if(eleeduform.teacharName.value == ""){
+			alert("교사명을 입력해주세요");
+			eleeduform.teacharName.focus();
+			return false;
+		}  else if(eleeduform.teacharPhone.value == ""){
+			alert("담당교사 사무실 번호를 입력해주세요");
+			eleeduform.teacharPhone.focus();
+			return false;
+		}  else if(eleeduform.teacharCellPhone.value == ""){
+			alert("담당교사 핸드폰 번호를 입력해주세요");
+			eleeduform.teacharCellPhone.focus();
+			return false;
+		}  else if(eleeduform.teacharEmail.value == ""){
+			alert("담당교사 이메일을 입력해주세요");
+			eleeduform.teacharEmail.focus();
+			return false;
+		} 
+	}
+	
+	function checkeleedusurvey(ef){
+		if(ef.name.value == ""){
+			alert("학교명을 입력해주세요");
+			return false;
+		} else if(ef.teacherName.value == ""){
+			alert("강사명을 입력해주세요");
+			return false;
+		} else if(ef.studyDate.value == ""){
+			alert("교육일자를 입력해주세요");
+			return false;
+		} else if(ef.grade.value == ""){
+			alert("학년을 입력해주세요");
+			return false;
+		} else if(ef.e_Class.value == ""){
+			alert("학급을 입력해주세요");
+			return false;
+		} else if(ef.schoolTeacherName.value == ""){
+			alert("교사명을 입력해주세요");
+			return false;
+		} else if(ef.schoolTeacherPhone.value == ""){
+			alert("연락처를 입력해주세요");
+			return false;
+		} else if(ef.rbResult1.value == ''){
+			alert("1번항목을 선택해주세요");
+			return false;
+		} else if(ef.rbResult2.value == ''){
+			alert("2번항목을 선택해주세요");
+			return false;
+		} else if(ef.rbResult3.value == ''){
+			alert("3번항목을 선택해주세요");
+			return false;
+		} else if(ef.rbResult4.value == ''){
+			alert("4번항목을 선택해주세요");
+			return false;
+		} else if(ef.rbResult6.value == ''){
+			alert("5번항목을 선택해주세요");
+			return false;
+		}
+	}
+	
+	function printcontent(idxno){
+		var content = document.getElementById("content" + idxno).innerHTML;
+		document.getElementById("contentPrint").innerHTML = content;
+		$(".col-xs-4").each(function(){
+			$(this).attr("class", "col-xs-4");
+		});
+		$("#titleList" + idxno).attr("class", "col-xs-4 active");
+	}
+	
+	var scale = getCookie("fontsize") == '-1' ? '100' * 1 : getCookie("fontsize") * 1;
+	var maxZoom = 150; // 최대비율(500으로하면 5배 커진다)
+	var minZoom = 80; // 최소비율
+	
+	function zoomIn() {  
+		if(scale < maxZoom){
+		    scale = scale + 10;  
+		    zoomch();  
+		}
+	}  
+	  
+	function zoomOut() {
+		if(scale > minZoom){
+		    scale = scale - 10;  
+		    zoomch(); 
+		}
+	}  
+	
+	function zoomBasic(){
+		scale = 100;
+		zoomch();
+	}
+	
+	function zoomch() {
+		var agent = navigator.userAgent.toLowerCase();
+		var body = document.body;
+		
+		if(agent.indexOf("chrome") != -1){
+			body.style.zoom =  scale+"%";
+		} else if(agent.indexOf("msie") != -1 || (navigator.appName == 'Netscape' && navigator.userAgent.search('Trident') != -1)) {
+			var sc = scale / 100;
+			$('body').css('transform', 'scale('+sc+')')
+		}
+	    setCookie('fontsize', scale, 1);
+	}  
+	
+
+	// 쿠키 생성
+	function setCookie(cName, cValue, cDay) {
+		document.cookie = 'fontsize=' + scale;
+	}
+
+	// 쿠키 가져오기
+	function getCookie(cName) {
+		cName = cName + '=';
+		var cookieData = document.cookie;
+		var start = cookieData.indexOf(cName);
+		var cValue = '';
+		if (start != -1) {
+			start += cName.length;
+			var end = cookieData.indexOf(';', start);
+			if (end == -1)
+				end = cookieData.length;
+			cValue = cookieData.substring(start, end);
+		}
+		return unescape(cValue);
+	}
+
+	function deleteCookie(cookieName) {
+		var expireDate = new Date();
+
+		//어제 날짜를 쿠키 소멸 날짜로 설정한다.
+		expireDate.setDate(expireDate.getDate() - 1);
+		document.cookie = cookieName + "= " + "; expires="
+				+ expireDate.toGMTString() + "; path=/";
+	}
+	//-->
+
+	$(document).ready(function() {
+		var num = 6;
+		/* 추가 버튼 */
+		$(".addbtn").click(function(){
+			if($("#field").children().length < 5){					
+					var inp = '<div id="field' + num + '" style="margin: 5px;"><div class="input-group"> <input type="text" readonly="readonly" class="filetext form-control" name="filetext' + num + '" id="filetext' + num + '" style="width: 300px;">&nbsp; ' + 
+					'<input type="button" class="filebtn btn bg-navy" value="파일선택" onclick="openfile(' + num + ');">&nbsp;' +
+					'<input type="file" class="file" id="upload' + num + '" name="upload_file' + num + '" onchange="changeValue(this, ' + num +')" style="width: 0px; height: 0px;  display: none;">&nbsp;' + 
+					'<input type="button" name="clear" value="제거" class="btn bg-grey" onclick="$(this).parent().parent().remove()"></div></div>';
+					num++;
+					$("#field").append(inp);
+			} else {
+				alert("최대 5개까지 가능합니다.");
+			}
+		});
+		
+		/* 첫번째 파일의 제거 버튼 */
+		$("#delbtn").click(function(){
+			$("#upload1").val("");
+			$("#filetext1").val("");
+		});
+		
+		/* check 박스의 value 값 */
+		$("#check").click(function(){
+			var checkList = "";
+			$('.check').each(function(){
+				if($(this).is(':checked') == true){
+					checkList += $(this).val() + ", ";
+				}
+			});
+			$('#checkval').val(checkList);
+		});
+		
+		
+		
+		$('#find_input').focus(function(){
+			$('#find_input').val('');
+		});
+		$('#find_input').blur(function(){
+			$('#find_input').val('통합검색');
+		});
+		
+		
+		$("#menu1").hover(
+			function(){
+				$("#submenu_view").show();
+			},
+			function(){
+				$("#submenu_view").hide();
+			}
+		);
+		
+		$(".topsub").hover(
+			function(){
+				$(this).css("background-color","white");
+			},
+			function(){
+				$(this).css("background-color","#F3F3F3");
+			}
+		);
+		
+		
+		$("#addfile").click(function(){
+			var filena = $("#filetext").val();
+			if($("#fieldwrite").children().length <= 4 && $("#filetext").val() != ""){					
+					var inp = '<div class="file_writediv' + ($("#fieldwrite").children().length+2) + '"><br/><a name="filetext' + ($("#fieldwrite").children().length+2) + '">' + filena + ' </a>' + 
+					'<button type="button" class="btn-del" onclick="$(this).parent().remove()" >&times;<span class="sr-only">삭제</span></button>' +
+					'<input type="file" class="writefile" id="fileinput' + ($("#fieldwrite").children().length+2) + '" style="display: none" onchange="fileview(this);" name="f' + ($("#fieldwrite").children().length+2) + '" />'
+					'</div>';
+					$("#filetext").val("");
+					$("#fieldwrite").append(inp);
+			} else {
+				if($("#filetext").val() == ""){
+					alert("입력 후 추가를 눌러주세요"); 
+				} else {
+					alert("최대 5개까지 가능합니다.");	
+				}
+			}
+		});
+		
+		$("#addlink").click(function(){
+			var linktext = $("#linktext").val();
+			if($("#linkwrite").children().length <= 2 && $("#linktext").val() != ""){					
+					var inp = '<div class="link_writediv"><br>' + 
+					'<a>' + linktext + '</a>' +
+					'<input type="hidden" class="writelink" name="linkurl' + $("#linkwrite").children().length + '" value="' + linktext + '"> ' +
+					'<button type="button" class="btn-del" onclick="$(this).parent().remove()">&times;<span class="sr-only">삭제</span></button></div>';
+					$("#linktext").val("");
+					$("#linkwrite").append(inp);
+			} else {
+				if($("#linktext").val() == ""){
+					alert("입력 후 추가를 눌러주세요"); 
+				} else {
+					alert("최대 3개까지 가능합니다.");
+				}
+			}
+		});
+		
+		if(agent.indexOf("chrome") != -1){
+			$("body").css("zoom", scale + "%");
+		} else if(agent.indexOf("msie") != -1 || (navigator.appName == 'Netscape' && navigator.userAgent.search('Trident') != -1)) {
+			var sc = getCookie("fontsize") == '-1' ? '90' * 1 : getCookie("fontsize") * 1;
+			var sc2 = sc / 100;
+			$('body').css('transform', 'scale('+sc2+')');
+		}
+		
+		/* $("#schoolfindtext").keyup(function(event) {
+			regexp = /[a-z0-9]|[ \[\]{}()<>?|`~!@#$%^&*-_+=,.;:\"'\\]/g;
+			v = $(this).val();
+			if (regexp.test(v)) {
+				alert("한글만입력하세요");
+				$(this).val(v.replace(regexp, ''));
+			}
+		}); */
+		
+		
+		$(function(){
+			$( "#certStudyDate").datepicker({
+			    dateFormat: 'yy-mm-dd',
+			    prevText: '이전 달',
+			    nextText: '다음 달',
+			    monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+			    monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+			    dayNames: ['일','월','화','수','목','금','토'],
+			    dayNamesShort: ['일','월','화','수','목','금','토'],
+			    dayNamesMin: ['일','월','화','수','목','금','토'],
+			    showMonthAfterYear: true,
+			    yearSuffix: '년',
+				changeMonth: true,
+				changeYear: true
+			  });
+			
+			$( "#testDatepicker" ).datepicker({
+			    dateFormat: 'yy-mm-dd',
+			    prevText: '이전 달',
+			    nextText: '다음 달',
+			    monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+			    monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+			    dayNames: ['일','월','화','수','목','금','토'],
+			    dayNamesShort: ['일','월','화','수','목','금','토'],
+			    dayNamesMin: ['일','월','화','수','목','금','토'],
+			    showMonthAfterYear: true,
+			    yearSuffix: '년',
+				changeMonth: true,
+				changeYear: true,
+				minDate: "2020-01-01",
+				maxDate:"2020-11-20"
+			  });
+			
+			var thispage = $(location).prop('href');
+			var s = thispage.substring(thispage.lastIndexOf('/') + 1);
+			$("#thispage").prop('href', '/logouturl?thispage=' + s);
+			
+		});
+	});
+</script>
+</head>
+
+<body style="zoom: 100%;">
+<div id="wrap">
+<!-- header -->
+	<div id="hd">
+		
+
+   
+   <script>
+   	function find(){
+   		var str = document.getElementById('str').value;
+   		location.href="find_form?view=0&find_str="+encodeURI(str);
+   	}
+   </script>
+   
+	
+	
+	
+	
+	<!-- header -->
+		<div class="hd-top clearfix" id="topdiv">
+			<a href=""></a><i class="split"></i><a href=""></a>
+			<ul class="util list-float">
+				
+					<li><a href="kvma_membership_login">로그인</a></li>
+				
+				
+				
+					<li><a href="kvma_signup">회원가입</a></li>
+				
+				  
+				<li><a href="kvma_Veterinary_society?num=11">찾아오시는길</a></li>
+				<li><a href="kvma_enpage?num=1">English</a></li>
+			</ul>
+		</div>
+		<div class="header layout clearfix">
+			<h1 class="logo"><a href="/" id="ad"><img src="/resources/img/logo1.png" alt=""><span class="sr-only">대한수의사회</span></a></h1>
+				<div class="srch" style="padding-left: 80px;">
+					<div class="input-group">
+						<input type="text" class="form-control" name="find_str" id="str" title="검색어 입력" value="" onkeypress="if(event.keyCode==13){find();}" style="width: 432px;">
+						<div class="input-group-btn"><button type="submit" class="icon-srch" onclick="find();">검색</button></div>
+					</div>
+				</div>
+			<div class="view-ctrl">
+				<a class="icon-view-plus" id="plussize" title="화면확대" onclick="zoomIn();" style="cursor: pointer;">화면확대</a>
+				<a class="icon-view-default" id="basicsize" title="화면기본설정으로" onclick="zoomBasic();" style="cursor: pointer;">화면기본설정으로</a>
+				<a class="icon-view-minus" id="minussize" title="화면축소" onclick="zoomOut();" style="cursor: pointer;">화면축소</a>
+				<input type="hidden" id="zoom" value="1">
+			</div>
+		</div>
+		<div id="gnb">
+			<ul class="gnb list-float">
+				<li class="gnb1">
+					<a href="kvma_list?tbl=0">알림마당</a>
+					<ul class="dep2">
+						<li><a href="kvma_list?tbl=0" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">공지사항</a>     </li>
+						<li><a href="kvma_list?tbl=1" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">수의계소식</a>   </li>
+						<li><a href="kvma_list?tbl=2" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">보도자료</a>     </li>						
+						<li><a href="find_shap" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">동물병원검색</a>     </li>   
+						<li><a href="kvma_list?tbl=33" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">HPAI 방역대책 상황실</a>     </li>
+						<li><a href="kvma_list?tbl=35" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">반려동물 코로나-19 상황실</a>     </li>
+					</ul>
+				</li>
+				<li class="gnb2">
+					<a href="kvma_list?tbl=3">교육</a>
+					<ul class="dep2">
+						<li><a href="kvma_list?tbl=3" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">임상수의사연수교육</a>  </li>                  
+						<!-- <li><a href="kvma_edcation" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">HACCP 교육</a>          </li> -->             
+						<li><a href="kvma_responsible_veterinarian" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">축산물위생교육</a>      </li>  
+						<!-- <li><a href="kvma_education_introduction" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">초등학교동물보호교육</a></li> -->
+						<!-- <li><a href="http://edu2.kvma.or.kr/IndexMain2" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">동물판매업자등의교육</a></li>
+						<li><a href="http://edu3.kvma.or.kr/IndexMain3" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">명예감시원교육</a></li> -->
+						<li><a href="kvma_list?tbl=8" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">교육신청</a></li>             
+					</ul>
+				</li>
+				<li class="gnb3">
+					<a href="kvma_reference_Room">자료실</a>
+					<ul class="dep2">
+						<li><a href="kvma_reference_Room" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">관련법령</a></li>
+						<li><a href="kvma_Veterinary_Justice_form" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">수의사법 서식</a></li>
+						<li><a href="kvma_Training_materials" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">학술 및 교육자료</a></li>
+						<li><a href="kvma_Veterinary_and_Veterinarian" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">수의학 및 수의사</a></li>
+						<li><a href="kvma_list?tbl=9" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">신간안내</a></li>
+						<li><a href="kvma_list?tbl=10" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">기타</a></li>
+					</ul>
+				</li>
+				<li class="gnb4">
+					<a href="kvma_list?tbl=11">채용매매</a>
+					<ul class="dep2">
+						<li><a href="kvma_list?tbl=11" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">동물병원매매</a></li>
+						<li><a href="kvma_list?tbl=12" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">중고매매</a></li>
+						<li><a href="kvma_list?tbl=14" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">수의사 구인</a></li>
+						<li><a href="kvma_list?tbl=13" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">수의사 구직</a></li>
+						<li><a href="kvma_list?tbl=15" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">스탭 구인</a></li>
+					</ul>
+				</li>
+				<li class="gnb5">
+					<a href="kvma_Veterinary_society?num=1">대한수의사회</a>
+					<ul class="dep2">
+						<li><a href="kvma_Veterinary_society?num=1" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">인사말</a></li>
+						<li><a href="kvma_Veterinary_society?num=2" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">연혁</a></li>
+						<li><a href="kvma_Veterinary_society?num=3" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">설립목적</a></li>
+						<li><a href="kvma_Veterinary_society?num=4" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">대한수의사회 규정</a></li>
+						<li><a href="kvma_Veterinary_society?num=5" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">주요업무</a></li>
+						<li><a href="kvma_Veterinary_society?num=6" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">임원진</a></li>
+						<li><a href="kvma_Veterinary_society?num=7" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">윤리강령</a></li>
+						<li><a href="kvma_Veterinary_society?num=8" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">신조</a></li>
+						<li><a href="kvma_Veterinary_society?num=9" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">기구/직제표</a></li>
+						<li><a href="kvma_Veterinary_society?num=10" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">관련사이트</a></li>
+						<li><a href="kvma_calendar" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">일정캘린더</a></li>
+						<li><a href="kvma_Veterinary_society?num=11" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">찾아오시는길</a></li>
+						
+							<li><a href="kvma_popup" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">수의사 신상신고</a></li>
+							
+						
+						
+					</ul>
+				</li>
+				<li class="gnb6">
+					<a href="kvma_list?tbl=16">회원포럼</a>
+					<ul class="dep2">
+						<li><a href="kvma_list?tbl=16" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">회원공지사항</a></li>
+						<li><a href="kvma_list?tbl=17" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">회원자료실</a></li>
+						<li><a href="kvma_list?tbl=31" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">회장에게바란다</a></li>
+						<li><a href="kvma_list?tbl=38" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">동물병원 진료 지침과 서식</a></li>
+						<li><a href="kvma_list?tbl=18" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">실명게시판</a></li>
+						<li><a href="kvma_list?tbl=19" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">임상게시판</a></li>
+						
+						<li><a href="kvma_list?tbl=21" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">표준진료매뉴얼</a></li>
+						<li><a href="kvma_list?tbl=22" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">토론게시판</a></li>
+						
+						<li><a href="kvma_list?tbl=39" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">대한수의사회지</a></li>
+					</ul>
+				
+				
+				
+					</li><li class="gnb6">
+						<a href="survey_list">설문조사</a>
+						<ul class="dep2">
+							<li><a href="survey_list" onmouseover="this.style.color='#3f88fb'" onmouseout="this.style.color='#9a9a9a'">설문조사</a></li>
+						</ul>
+					</li>
+				
+				
+				
+				
+					<li class="gnb7">
+						<a href="kvma_popup_guide" style="color: red; font-size: 16px;">온라인 신상신고</a>
+
+					</li>
+				
+				
+			</ul>
+		</div>
+				<!-- 
+			</ul>
+		</div>
+	//header -->
+	
+	
+
+	</div>
+	<!-- //header -->
+<div class="layout sub clearfix">
+	<div class="side">
+		<div class="side">
+		
+	<h2 class="line-title">Membership</h2>
+		<ul class="snb">
+			<li class="active">
+				<a href="kvma_membership_login">로그인</a>
+			</li>
+			<li>
+				<a href="kvma_signup">회원가입</a>
+			</li>
+			<li>
+				<a href="kvma_idpwfind">아이디/비밀번호 찾기</a>
+			</li>
+		</ul>
+
+	</div>
+	</div>
+	<div class="content">
+		<h3 class="sub-title">로그인</h3>
+		<!-- 본문 -->
+		<article class="view">
+			<div class="view-hd"></div>
+			<form class="login-page" action="/login" method="POST">
+				<h4>로그인을 하시면 대한수의사회의 정보서비스를 받을 수 있습니다.</h4>
+				<div class="row">
+					<div class="col-xs-6 col-xs-offset-3">
+						<div class="form-group">
+							<input type="text" class="form-control text-center" placeholder="ID" id="username" name="username" tabindex="1">
+						</div>
+						<div class="form-group">
+							<input type="password" class="form-control text-center" placeholder="Password" name="password" id="password" tabindex="2">
+						</div>
+						<div class="form-group">
+							<button type="submit" class="btn btn-block bg-blue" tabindex="3">LOGIN</button>
+						</div>
+						<p class="login-help">
+							<a href="kvma_signup" tabindex="4">회원가입</a>
+							<a href="kvma_idpwfind" tabindex="5">아이디/비밀번호 찾기</a>
+						</p>
+					</div>
+				</div>
+			</form>
+			<div class="login-ft">
+				 회원가입은 수의사 면허번호가 있는 분에 한하여 확인되신 분만 가능합니다.
+				 
+			</div>
+		</article>
+	</div>
+</div>
+<!-- Footer -->
+	<div id="ft">
+		
+<div class="d-iblock clearfix">
+	<address>(우)13590 경기도 성남시 분당구 황새울로 319번길 8-6 대한수의사회  대표전화 : (031)702-8686  팩스번호 : (031)702-1020<br>(구 463-824) 경기도 성남시 분당구 서현동 272-5 대한수의사회<br>사업자등록번호 110-82-01165&nbsp;&nbsp; 대표자 : 허주형</address>
+	<p class="copy">COPYRIGHT© 2017 BY KOREAN VETERINARY MEDICAL ASSOCIATION ALL RIGHTS RESERVED</p>
+	<div class="dropdown go-link">
+		<a href="#" data-toggle="dropdown">지부 및 유관기관</a>
+		<ul class="dropdown-menu">
+			<li><a href="http://www.svma.or.kr" target="_blank">서울</a></li>
+			<li><a href="http://www.bvma.or.kr" target="_blank">부산</a></li>
+			<li><a href="http://www.dvma.or.kr" target="_blank">대구</a></li>
+			<li><a href="http://cafe.daum.net/inchunanimal" target="_blank">인천</a></li>
+			<li><a href="http://www.kcvet.or.kr" target="_blank">광주</a></li>
+			<li><a href="http://www.uvma.or.kr" target="_blank">울산</a></li>
+			<li><a href="http://www.gvma.or.kr" target="_blank">경기</a></li>
+			<li><a href="http://www.kvma.or.kr/board/list.asp?tablename=tblBoardKWNotice" target="_blank">강원</a></li>
+			<li><a href="http://www.cbvma.or.kr" target="_blank">충북</a></li>
+			<li><a href="http://cnvma.or.kr" target="_blank">충남</a></li>
+			<li><a href="http://www.jbvma.or.kr" target="_blank">전북</a></li>
+			<li><a href="http://www.kcvet.or.kr" target="_blank">전남</a></li>
+			<li><a href="http://www.gnvma.or.kr" target="_blank">경남</a></li>
+			<li><a href="http://cafe.daum.net/sunshineisland" target="_blank">제주</a></li>
+			<li><a href="http://www.djvma.or.kr" target="_blank">대전</a></li>
+		</ul>
+	</div>
+</div>
+	</div>
+	<!-- //Footer -->
+
+
+<!-- //페이지 끝-->
+</div>
+
+
+
+</body></html>
